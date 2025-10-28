@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { clsx } from 'clsx';
 import useStore from '@/stores/StoreContext';
 import { Theme } from '@/shared/enum/theme';
-import { Icons } from '@/shared/ui/Sprite/iconsList';
+import { Icons } from '@/components/Sprite/iconsList';
 import Button from '@/components/Button';
 import styles from './styles.module.scss';
 

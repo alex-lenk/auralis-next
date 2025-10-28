@@ -1,9 +1,9 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { NavigateFunction } from 'react-router';
 import { AxiosError } from 'axios';
 import { RootStore } from '@/stores/RootStore';
 import { urlPage } from '@/shared/enum/urlPage';
 import { getFingerprint, saveFingerprint } from '@/shared/lib/localStorageFingerprint';
+import { Navigate } from '@/shared/utils/navigate';
 import { IFingerprintData } from '@/shared/types/Fingerprint';
 import {
   getOsName,
@@ -139,7 +139,7 @@ class DeviceFingerprintStore {
     }
   }
 
-  async handleAnonymousRegistration(navigate?: NavigateFunction) {
+  async handleAnonymousRegistration(navigate?: Navigate) {
     runInAction(() => {
       this.loading = true;
       this.error = null;
@@ -148,11 +148,10 @@ class DeviceFingerprintStore {
     try {
       let fingerprintData = await getFingerprint();
 
-      if (fingerprintData?.fingerprintHash) {
-        if (fingerprintData.isSaved) {
-          navigate?.(urlPage.Walkman);
-          return;
-        }
+
+      if (fingerprintData?.fingerprintHash && fingerprintData.isSaved) {
+        navigate?.(urlPage.Walkman, { replace: true });
+        return;
       }
 
       if (!fingerprintData) {

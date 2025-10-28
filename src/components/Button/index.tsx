@@ -1,8 +1,8 @@
 import { FC, ReactNode, Ref } from 'react';
 import { clsx } from 'clsx';
 
-import Sprite from '@/shared/ui/Sprite';
-import { Icons } from '@/shared/ui/Sprite/iconsList';
+import Sprite from '@/components/Sprite';
+import { Icons } from '@/components/Sprite/iconsList';
 import styles from './styles.module.scss';
 
 interface ButtonProps {

@@ -9,7 +9,7 @@ export async function initServerI18n(locale: string): Promise<I18nInstance> {
     .use(initReactI18next)
     .use(
       resourcesToBackend((lng: string, ns: string) =>
-        import(`../../public/locales/${lng}/${ns}.json`)
+        import(`../../../public/locales/${lng}/${ns}.json`)
       )
     )
     .init({ ...i18nOptions, lng: locale });

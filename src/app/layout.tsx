@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import '@/i18n';
-import I18nProvider from '@/i18n/I18nProvider';
+import '@/shared/i18n';
+import I18nProvider from '@/shared/i18n/I18nProvider';
 import Header from '@/modules/Header';
 import Footer from '@/modules/Footer';
 import YandexMetrika from '@/shared/metrics/YandexMetrika';
+import '@/styles/globals.css';
 import '@/styles/main.scss';
 
 export const metadata: Metadata = {
@@ -40,9 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" className="dark">
     <body className="flex flex-col min-h-screen">
     <Header />
-    <main className="grow">
-      <I18nProvider>{children}</I18nProvider>
-    </main>
+    <I18nProvider>{children}</I18nProvider>
     <Footer />
 
     {isProd && <YandexMetrika counterId={100748233} />}

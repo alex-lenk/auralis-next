@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router';
+import Link from 'next/link';
 
 import Button from '@/components/Button';
 import { urlPage } from '@/shared/enum/urlPage';
@@ -26,9 +26,9 @@ const StorageConsent = () => {
       <div className="container mx-auto flex items-center justify-between text-white">
         <div className="text-sm">
           Использую современные технологии, чтобы сайт был удобен для вас.
-          <NavLink to={urlPage.Policy} className="ms-2 text-blue-400 hover:underline">
+          <Link href={urlPage.Policy} className="ms-2 text-blue-400 hover:underline">
             Подробнее
-          </NavLink>
+          </Link>
         </div>
         <Button
           variant="transparent"
