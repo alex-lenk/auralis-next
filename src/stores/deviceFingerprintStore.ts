@@ -160,8 +160,7 @@ class DeviceFingerprintStore {
       }
 
       if (!fingerprintData.fingerprintHash || !fingerprintData.deviceId) {
-        console.warn('Fingerprint не готов:', fingerprintData);
-        throw new Error('Fingerprint not ready');
+        throw new Error('FINGERPRINT_NOT_READY');
       }
 
       await this.rootStore.authStore.anonymousRegistration(fingerprintData);
@@ -171,15 +170,16 @@ class DeviceFingerprintStore {
 
       navigate?.(urlPage.Walkman);
     } catch (error: unknown) {
-      console.error('Ошибка регистрации анонимного пользователя:', error);
+      let code = 'UNKNOWN_ERROR';
 
-      let message = 'Что-то пошло не так. Попробуйте позже.';
       if (error instanceof AxiosError && error.code === 'ERR_NETWORK') {
-        message = 'Музыкальный сервис недоступен. Проверьте соединение или попробуйте позже.';
+        code = 'NETWORK_ERROR';
+      } else if (error instanceof Error && error.message === 'FINGERPRINT_NOT_READY') {
+        code = 'FINGERPRINT_NOT_READY';
       }
 
       runInAction(() => {
-        this.error = message;
+        this.error = code;
       });
     } finally {
       runInAction(() => {

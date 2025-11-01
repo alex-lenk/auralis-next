@@ -13,6 +13,14 @@
   }
 }
 
+.desktopOnly {
+  display: none;
+
+  @media (min-width: 1200px) {
+    display: block;
+  }
+}
+
 .footerCopy {
   @include media('>=1200px') {
     margin-right: auto;

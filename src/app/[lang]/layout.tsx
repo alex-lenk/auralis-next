@@ -1,11 +1,16 @@
-import type { Metadata } from 'next';
-import '@/shared/i18n';
-import I18nProvider from '@/shared/i18n/I18nProvider';
+import { Metadata } from 'next';
+import { LOCALES, LangProps } from '@/shared/utils/locales';
+import { getDictionary } from '../../i18n/server';
+import { LocaleProvider } from '../../i18n/client/LocaleContext';
+import YandexMetrika from '@/shared/metrics/YandexMetrika';
 import Header from '@/modules/Header';
 import Footer from '@/modules/Footer';
-import YandexMetrika from '@/shared/metrics/YandexMetrika';
 import '@/styles/globals.css';
 import '@/styles/main.scss';
+
+export async function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
 export const metadata: Metadata = {
   title: {
@@ -36,16 +41,22 @@ export const metadata: Metadata = {
 
 const isProd = process.env.NODE_ENV === 'production';
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="ru" className="dark">
-    <body className="flex flex-col min-h-screen">
-    <Header />
-    <I18nProvider>{children}</I18nProvider>
-    <Footer />
+export default async function RootLayout(
+  { children, params }: Omit<LangProps, 'params'> & { params: Promise<LangProps['params']> }
+) {
+  const { lang } = await params;
+  const dict = await getDictionary(lang);
 
-    {isProd && <YandexMetrika counterId={100748233} />}
-    </body>
+  return (
+    <html lang={lang} className="dark">
+      <body className="flex flex-col min-h-screen">
+        <LocaleProvider dict={dict}>
+          <Header />
+          {children}
+          <Footer />
+        </LocaleProvider>
+        {isProd && <YandexMetrika counterId={100748233} />}
+      </body>
     </html>
   );
 }
