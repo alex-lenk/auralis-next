@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
 import { externalLinks, urlPage } from '@/shared/enum/urlPage';
 import StorageConsent from '@/modules/Footer/components/StorageConsent';
 import { useL } from '@/i18n/client/LocaleContext';
+import { AppLocale } from '@/shared/utils/locales';
 import styles from './styles.module.scss';
-
-const LOCALES = ['ru', 'en'] as const;
-type AppLocale = (typeof LOCALES)[number];
 
 function stripLocale(pathname: string) {
   return pathname.replace(/^\/(ru|en)(?=\/|$)/, '') || '/';
@@ -21,9 +20,23 @@ export default function Footer() {
   const { lang } = useParams<{ lang: AppLocale }>();
   const currentYear = new Date().getFullYear();
 
+  const [isMobile, setIsMobile] = useState(false);
+
   const hiddenPaths: string[] = [urlPage.Walkman];
   const pathNoLocale = stripLocale(pathname);
-  if (hiddenPaths.includes(pathNoLocale)) return null;
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 1200);
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+ if (isMobile && hiddenPaths.includes(pathNoLocale)) return null;
 
   return (
     <>

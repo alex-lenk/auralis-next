@@ -3,11 +3,10 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
-import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { Loader } from 'lucide-react';
-
 import useStore from '@/stores/StoreContext';
+import { useL } from '@/i18n/client/LocaleContext';
 import { urlPage } from '@/shared/enum/urlPage';
 import Player from '@/modules/Player';
 import styles from './styles.module.scss';
@@ -15,7 +14,8 @@ import styles from './styles.module.scss';
 export const WalkmanContent = observer(() => {
   const { deviceFingerprintStore, audioStore } = useStore();
   const router = useRouter();
-  const { t } = useTranslation();
+  const t = useL();
+  const label = t.musicMode?.[audioStore.mode] ?? audioStore.mode;
 
   useEffect(() => {
     const checkFingerprint = async () => {
@@ -33,6 +33,11 @@ export const WalkmanContent = observer(() => {
     checkFingerprint();
   }, [deviceFingerprintStore, audioStore, router]);
 
+  useEffect(() => {
+    if (!label) return;
+    document.title = `${label} — Auralis`;
+  }, [label]);
+
   if (deviceFingerprintStore.loading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -42,9 +47,9 @@ export const WalkmanContent = observer(() => {
   }
 
   return (
-    <div className="container mx-auto flex flex-col items-center justify-center p-6">
+    <div className="container mx-auto h-full flex flex-col items-center justify-center">
       <h1 className={clsx(styles.title, 'font-bold')}>
-        {t(`musicMode.${audioStore.mode}`)}
+        {label}
       </h1>
 
       <Player />

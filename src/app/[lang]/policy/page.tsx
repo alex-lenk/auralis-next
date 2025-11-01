@@ -2,10 +2,17 @@ import { Metadata } from 'next';
 import { getDictionary } from '@/i18n/server';
 import { LangParams } from '@/shared/utils/locales';
 
-export const metadata: Metadata = {
-  title: 'title',
-  description: 'description'
-};
+export async function generateMetadata(
+  { params }: { params: Promise<LangParams['params']> }
+): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = await getDictionary(lang);
+
+  return {
+    title: `${dict.policy.title} — Auralis`,
+    description: dict.policy.text1,
+  };
+}
 
 export default async function Page(
   { params }: { params: Promise<LangParams['params']> }

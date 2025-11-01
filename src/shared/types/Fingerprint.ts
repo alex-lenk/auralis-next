@@ -36,6 +36,6 @@ export interface IFingerprintData {
     };
   };
   fingerprintHash: string;
-  deviceId?: string
+  deviceId?: string;
   isSaved: boolean;
 }
