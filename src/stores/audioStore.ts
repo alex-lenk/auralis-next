@@ -12,7 +12,6 @@ class AudioStore {
   volume = 75;
   isMuted = false;
   mode: musicMode = musicMode.Focus;
-  deviceId: string | null = null;
   startSegment = 0;
   hls: Hls | null = null;
   audio: HTMLAudioElement | null = null;
@@ -22,9 +21,7 @@ class AudioStore {
   analyser: AnalyserNode | null = null;
 
   private sourceNode: MediaElementAudioSourceNode | null = null;
-
   private isPlaylistLoaded = false;
-
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private rootStore: RootStore) {
@@ -43,11 +40,7 @@ class AudioStore {
       }
 
       await this.initHLS();
-
       this.initAudioAnalysis();
-
-      await this.loadFingerprint();
-
       this.isInitialized = true;
     } catch (error) {
       this.setError('Не удалось инициализировать аудиоплеер');
@@ -77,7 +70,6 @@ class AudioStore {
     }
 
     this.hls = new Hls();
-
     this.hls.attachMedia(this.audio);
 
     this.hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -90,7 +82,9 @@ class AudioStore {
   }
 
   getPlaylistUrl(): string {
-    if (!this.deviceId) {
+    const deviceId = this.rootStore.deviceStore.getDeviceId();
+
+    if (!deviceId) {
       console.error('Нет deviceId, не можем получить плейлист');
       return '';
     }
@@ -99,7 +93,7 @@ class AudioStore {
       url: `/playlist/${this.mode}.m3u8`,
       params: {
         start: this.startSegment,
-        deviceId: this.deviceId,
+        deviceId: deviceId,
       },
     });
   }
@@ -215,15 +209,6 @@ class AudioStore {
     if (!this.audio) return;
     this.isMuted = !this.isMuted;
     this.audio.volume = this.isMuted ? 0 : this.volume / 100;
-  }
-
-  private async loadFingerprint() {
-    await this.rootStore.deviceFingerprintStore.loadFingerprint();
-    this.deviceId = this.rootStore.deviceFingerprintStore.getDeviceId || '';
-
-    if (!this.deviceId) {
-      console.error('Ошибка: fingerprint не загружен');
-    }
   }
 
   private setError(message: string) {

@@ -1,17 +1,14 @@
 import AudioStore from '@/stores/audioStore';
-import AuthStore from '@/stores/AuthStore';
-import DeviceFingerprintStore from '@/stores/deviceFingerprintStore';
+import DeviceStore from '@/stores/deviceStore';
 import ThemeToggleStore from '@/stores/themeToggleStore';
 
 export class RootStore {
   audioStore: AudioStore;
-  authStore: AuthStore;
-  deviceFingerprintStore: DeviceFingerprintStore;
+  deviceStore: DeviceStore;
   themeToggleStore: ThemeToggleStore;
 
   constructor() {
-    this.deviceFingerprintStore = new DeviceFingerprintStore(this);
-    this.authStore = new AuthStore(this);
+    this.deviceStore = new DeviceStore(this);
     this.audioStore = new AudioStore(this);
     this.themeToggleStore = new ThemeToggleStore(this);
   }
