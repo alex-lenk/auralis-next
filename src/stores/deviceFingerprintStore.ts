@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import { RootStore } from '@/stores/RootStore';
 import { urlPage } from '@/shared/enum/urlPage';
 import { getFingerprint, saveFingerprint } from '@/shared/lib/localStorageFingerprint';
-import { Navigate } from '@/shared/utils/navigate';
+import type { useRouter } from '@/i18n/routing';
 import { IFingerprintData } from '@/shared/types/Fingerprint';
 import {
   getOsName,
@@ -28,6 +28,8 @@ import {
   checkAPIs,
   checkSensors,
 } from '@/shared/lib/device';
+
+type Router = ReturnType<typeof useRouter>;
 
 class DeviceFingerprintStore {
   fingerprint: IFingerprintData;
@@ -139,7 +141,7 @@ class DeviceFingerprintStore {
     }
   }
 
-  async handleAnonymousRegistration(navigate?: Navigate) {
+  async handleAnonymousRegistration(router?: Router) {
     runInAction(() => {
       this.loading = true;
       this.error = null;
@@ -148,9 +150,8 @@ class DeviceFingerprintStore {
     try {
       let fingerprintData = await getFingerprint();
 
-
       if (fingerprintData?.fingerprintHash && fingerprintData.isSaved) {
-        navigate?.(urlPage.Walkman, { replace: true });
+        router?.replace(urlPage.Walkman);
         return;
       }
 
@@ -168,7 +169,7 @@ class DeviceFingerprintStore {
       fingerprintData.isSaved = true;
       await saveFingerprint(fingerprintData);
 
-      navigate?.(urlPage.Walkman);
+      router?.push(urlPage.Walkman);
     } catch (error: unknown) {
       let code = 'UNKNOWN_ERROR';
 

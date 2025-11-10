@@ -8,7 +8,6 @@ class ThemeToggleStore {
   constructor(protected rootStore: RootStore) {
     makeAutoObservable(this);
 
-    // Проверяем, что мы в браузере
     if (typeof window !== 'undefined') {
       const storedTheme = localStorage.getItem('theme') as Theme | null;
       if (storedTheme === Theme.Light) {

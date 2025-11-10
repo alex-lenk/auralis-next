@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { clsx } from 'clsx';
+import { Link } from '@/i18n/routing';
 import { externalLinks, urlPage } from '@/shared/enum/urlPage';
 import StorageConsent from '@/modules/Footer/components/StorageConsent';
 import styles from './styles.module.scss';

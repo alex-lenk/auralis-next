@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import { clsx } from 'clsx';
 import { observer } from 'mobx-react-lite';
+import { Link } from '@/i18n/routing';
 import useStore from '@/stores/StoreContext';
 import { Theme } from '@/shared/enum/theme';
 import { urlPage } from '@/shared/enum/urlPage';
