@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { LOCALES, LangProps } from '@/shared/utils/locales';
-import { getDictionary } from '../../i18n/server';
-import { LocaleProvider } from '../../i18n/client/LocaleContext';
+import { getDictionary } from '@/i18n/server';
+import { LocaleProvider } from '@/i18n/client/LocaleContext';
 import YandexMetrika from '@/shared/metrics/YandexMetrika';
 import Header from '@/modules/Header';
 import Footer from '@/modules/Footer';

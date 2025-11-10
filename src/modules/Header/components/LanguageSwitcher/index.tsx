@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { clsx } from 'clsx';
+import { AppLocale, LOCALES } from '@/shared/utils/locales';
 import Button from '@/components/Button';
 import styles from './styles.module.scss';
-
-const LOCALES = ['ru', 'en'] as const;
-type AppLocale = (typeof LOCALES)[number];
 
 function replaceLangInPath(pathname: string, next: AppLocale) {
   const parts = pathname.split('/');
