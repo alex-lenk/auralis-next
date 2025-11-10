@@ -1,59 +1,54 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useLocale } from 'next-intl';
+import { useRouter, usePathname } from '@/i18n/routing';
+import { useTransition, useState, useEffect, useRef } from 'react';
 import { clsx } from 'clsx';
-import { AppLocale, LOCALES } from '@/shared/utils/locales';
+import { routing, type Locale } from '@/i18n/routing';
 import Button from '@/components/Button';
 import styles from './styles.module.scss';
 
-function replaceLangInPath(pathname: string, next: AppLocale) {
-  const parts = pathname.split('/');
-  if (LOCALES.includes(parts[1] as AppLocale)) {
-    parts[1] = next;
-  } else {
-    parts.splice(1, 0, next);
-  }
-  return parts.join('/');
-}
-
 export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
-  const params = useParams<{ lang: AppLocale }>();
-  const current = params?.lang ?? 'ru';
-
-  const pathname = usePathname();
+  const locale = useLocale() as Locale;
   const router = useRouter();
-  const search = useSearchParams();
-
-  const queryString = useMemo(() => {
-    const qs = search?.toString();
-    return qs ? `?${qs}` : '';
-  }, [search]);
+  const pathname = usePathname();
 
   const toggle = () => setOpen(v => !v);
 
-  const switchTo = (next: AppLocale) => {
-    if (next === current) return;
-    const base = pathname || '/';
-    const nextPath = replaceLangInPath(base, next) + queryString;
-    router.push(nextPath);
+  const switchLocale = (nextLocale: Locale) => {
+    if (nextLocale === locale) {
+      setOpen(false);
+      return;
+    }
+
+    startTransition(() => {
+      router.replace(pathname, { locale: nextLocale });
+    });
     setOpen(false);
   };
 
-  // ESC + клик вне
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!panelRef.current?.contains(t) && !btnRef.current?.contains(t)) setOpen(false);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
     };
+
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (!panelRef.current?.contains(target) && !btnRef.current?.contains(target)) {
+        setOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', onKey);
     window.addEventListener('mousedown', onClick);
+
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('mousedown', onClick);
@@ -71,8 +66,9 @@ export default function LanguageSwitcher() {
         aria-expanded={open}
         aria-label="Switch language"
         onClick={toggle}
+        disabled={isPending}
       >
-        {current}
+        {locale}
       </Button>
 
       {open && (
@@ -81,19 +77,22 @@ export default function LanguageSwitcher() {
           role="listbox"
           aria-label="Languages"
           className={clsx(
-            styles.langPanel, 'absolute top-10 right-0 border overflow-hidden flex flex-col'
-          )}>
-          {LOCALES.map(code => (
+            styles.langPanel,
+            'absolute top-10 right-0 border overflow-hidden flex flex-col'
+          )}
+        >
+          {routing.locales.map(code => (
             <Button
               key={code}
               variant="transparent"
               size="md"
-              aria-selected={current === code}
+              aria-selected={locale === code}
               className={clsx(
+                styles.btn,
                 'uppercase',
-                current === code && styles.active,
+                locale === code && styles.active
               )}
-              onClick={() => switchTo(code)}
+              onClick={() => switchLocale(code)}
             >
               {code}
             </Button>

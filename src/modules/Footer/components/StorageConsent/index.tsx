@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-
+import { useTranslations } from 'next-intl';
 import Button from '@/components/Button';
 import { urlPage } from '@/shared/enum/urlPage';
-import { useL } from '@/i18n/client/LocaleContext';
 import { withLocale, type AppLocale } from '@/shared/utils/locales';
 
 export default function StorageConsent() {
-  const dict = useL();
+  const t = useTranslations();
   const { lang } = useParams<{ lang: AppLocale }>();
 
   const [isVisible, setIsVisible] = useState<boolean | null>(null);
@@ -45,12 +44,12 @@ export default function StorageConsent() {
     <div className="fixed bottom-0 left-0 right-0 bg-gray-800 p-3 z-50">
       <div className="container mx-auto flex items-center justify-between text-white">
         <div className="text-sm">
-          {dict.storageConsent.message}
+          {t('storageConsent.message')}
           <Link
             href={withLocale(lang, urlPage.Policy)}
             className="ms-2 text-blue-400 hover:underline"
           >
-            {dict.storageConsent.details}
+            {t('storageConsent.details')}
           </Link>
         </div>
 
@@ -59,7 +58,7 @@ export default function StorageConsent() {
           onClick={handleClose}
           className="bg-transparent hover:bg-gray-700 text-white border border-white"
         >
-          {dict.storageConsent.close}
+          {t('storageConsent.close')}
         </Button>
       </div>
     </div>

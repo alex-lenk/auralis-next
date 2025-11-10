@@ -1,14 +1,26 @@
+import { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { clsx } from 'clsx';
 import Intro from '@/components/Intro';
-import { getDictionary } from '@/i18n/server';
-import { LangParams } from '@/shared/utils/locales';
 import styles from '@/components/Intro/page.module.scss';
 
-export default async function Home(
-  { params }: { params: Promise<LangParams['params']> }
-) {
+type Props = {
+  params: Promise<{ lang: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const dict = await getDictionary(lang);
+  const t = await getTranslations({ locale: lang });
+
+  return {
+    title: `${t('general.headTitle')}`,
+    description: t('general.description'),
+  };
+}
+
+export default async function Home({ params }: Props) {
+  const { lang } = await params;
+  const t = await getTranslations({ locale: lang });
 
   return (
     <div className="flex flex-col items-center justify-center grow p-6 text-center">
@@ -16,10 +28,10 @@ export default async function Home(
 
       <p
         className={clsx(styles.introtext, 'text-secondary mb-7 text-lg')}
-        dangerouslySetInnerHTML={{ __html: dict.homePage.subtitle }}
+        dangerouslySetInnerHTML={{ __html: t('homePage.subtitle') }}
       />
 
-      <Intro ctaText={dict.homePage.textButton} />
+      <Intro ctaText={t('homePage.textButton')} />
     </div>
   );
 }

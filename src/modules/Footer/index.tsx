@@ -1,13 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { clsx } from 'clsx';
 import { externalLinks, urlPage } from '@/shared/enum/urlPage';
 import StorageConsent from '@/modules/Footer/components/StorageConsent';
-import { useL } from '@/i18n/client/LocaleContext';
-import { AppLocale } from '@/shared/utils/locales';
 import styles from './styles.module.scss';
 
 function stripLocale(pathname: string) {
@@ -15,9 +14,8 @@ function stripLocale(pathname: string) {
 }
 
 export default function Footer() {
-  const dict = useL();
+  const t = useTranslations();
   const pathname = usePathname() || '/';
-  const { lang } = useParams<{ lang: AppLocale }>();
   const currentYear = new Date().getFullYear();
 
   const [isMobile, setIsMobile] = useState(false);
@@ -42,7 +40,7 @@ export default function Footer() {
     <>
       <footer className={clsx(styles.footer, 'container mx-auto shrink-0 py-4 px-4 mt-auto')}>
         <div className={clsx(styles.footerCopy)}>
-          ©{currentYear} <span className="font-accent">Auralis</span> {dict.footer.copy}
+          ©{currentYear} <span className="font-accent">Auralis</span> {t('footer.copy')}
           <Link
             href={externalLinks.AlexLenk}
             className="font-accent font-bold"
@@ -53,8 +51,8 @@ export default function Footer() {
           </Link>
         </div>
 
-        <Link className="font-accent" href={`/${lang}${urlPage.Policy}`}>
-          {dict.footer.consent}
+        <Link className="font-accent" href={urlPage.Policy}>
+          {t('footer.consent')}
         </Link>
       </footer>
 

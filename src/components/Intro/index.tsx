@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
+import { useTranslations } from 'next-intl';
 import { Loader } from 'lucide-react';
 import useStore from '@/stores/StoreContext';
 import Button from '@/components/Button';
-import { useL } from '@/i18n/client/LocaleContext';
 import styles from './page.module.scss';
 
 type IntroProps = {
@@ -14,7 +14,7 @@ type IntroProps = {
 };
 
 const Intro = observer(({ ctaText }: IntroProps) => {
-  const dict = useL();
+  const t = useTranslations();
   const router = useRouter();
 
   const { deviceFingerprintStore } = useStore();
@@ -35,13 +35,13 @@ const Intro = observer(({ ctaText }: IntroProps) => {
   };
 
   const errorMap: Record<string, string> = {
-    NETWORK_ERROR: dict.errors.network,
-    UNKNOWN_ERROR: dict.errors.unknown,
-    FINGERPRINT_NOT_READY: dict.errors.fingerprintNotReady,
+    NETWORK_ERROR: t('errors.network'),
+    UNKNOWN_ERROR: t('errors.unknown'),
+    FINGERPRINT_NOT_READY: t('errors.fingerprintNotReady'),
   };
 
   const errorText = deviceFingerprintStore.error
-    ? errorMap[deviceFingerprintStore.error] ?? dict.errors.unknown
+    ? errorMap[deviceFingerprintStore.error] ?? t('errors.unknown')
     : null;
 
   return (

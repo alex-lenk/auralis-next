@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
 import { clsx } from 'clsx';
 import { Loader } from 'lucide-react';
 import useStore from '@/stores/StoreContext';
-import { useL } from '@/i18n/client/LocaleContext';
+import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/routing';
 import { urlPage } from '@/shared/enum/urlPage';
 import Player from '@/modules/Player';
 import styles from './styles.module.scss';
@@ -14,8 +14,8 @@ import styles from './styles.module.scss';
 export const WalkmanContent = observer(() => {
   const { deviceFingerprintStore, audioStore } = useStore();
   const router = useRouter();
-  const t = useL();
-  const label = t.musicMode?.[audioStore.mode] ?? audioStore.mode;
+  const t = useTranslations();
+  const label = t(`musicMode.${audioStore.mode}`) || audioStore.mode;
 
   useEffect(() => {
     const checkFingerprint = async () => {

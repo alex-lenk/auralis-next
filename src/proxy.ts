@@ -1,14 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server';
-import { LOCALES, DEFAULT_LOCALE } from '@/shared/utils/locales';
+import createMiddleware from 'next-intl/middleware';
+import { routing } from '@/i18n/routing';
 
-export default function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const hasLocale = LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasLocale) return;
-
-  request.nextUrl.pathname = `/${DEFAULT_LOCALE}${pathname}`;
-  return NextResponse.redirect(request.nextUrl);
-}
+export default createMiddleware(routing);
 
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],

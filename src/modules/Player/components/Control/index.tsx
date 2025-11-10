@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { clsx } from 'clsx';
-import { useL } from '@/i18n/client/LocaleContext';
+import { useTranslations } from 'next-intl';
 import Button from '@/components/Button';
 import { Icons } from '@/components/Sprite/iconsList';
 import { Slider } from '@/components/Slider';
@@ -10,11 +10,11 @@ import styles from './styles.module.scss';
 
 const Control = observer(() => {
   const { audioStore } = useStore();
-  const t = useL();
+  const t = useTranslations();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isVolumeActive, setIsVolumeActive] = useState(true);
   const widthScreen = document.documentElement.clientWidth;
-  const musicModeLabel = t.musicMode?.[audioStore.mode] ?? audioStore.mode;
+  const musicModeLabel = t(`musicMode.${audioStore.mode}`) ?? audioStore.mode;
 
   const handleRefresh = () => {
     if (isRefreshing) return;
@@ -50,7 +50,7 @@ const Control = observer(() => {
         <span
           className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-max px-2 py-1 rounded bg-black text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
         >
-          {t.player.updateList} «{musicModeLabel}»
+          {t('player.updateList')} «{musicModeLabel}»
         </span>
         </Button>
       </div>
@@ -67,7 +67,7 @@ const Control = observer(() => {
         <span
           className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-max px-2 py-1 rounded bg-black text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
         >
-          {audioStore.isPlaying ? t.player.pause : t.player.play}
+          {audioStore.isPlaying ? t('player.pause') : t('player.play')}
         </span>
         </Button>
       </div>
@@ -114,7 +114,7 @@ const Control = observer(() => {
             <span
               className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-max px-2 py-1 rounded bg-black text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
             >
-              {audioStore.isMuted ? t.player.soundOff : t.player.soundOn}
+              {audioStore.isMuted ? t('player.soundOff') : t('player.soundOn')}
             </span>
           </Button>
 

@@ -1,15 +1,16 @@
 import { Metadata } from 'next';
-import { LOCALES, LangProps } from '@/shared/utils/locales';
-import { getDictionary } from '@/i18n/server';
-import { LocaleProvider } from '@/i18n/client/LocaleContext';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { routing } from '@/i18n/routing';
 import YandexMetrika from '@/shared/metrics/YandexMetrika';
 import Header from '@/modules/Header';
 import Footer from '@/modules/Footer';
 import '@/styles/globals.css';
 import '@/styles/main.scss';
 
-export async function generateStaticParams() {
-  return LOCALES.map((lang) => ({ lang }));
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ lang: locale }));
 }
 
 export const metadata: Metadata = {
@@ -41,20 +42,28 @@ export const metadata: Metadata = {
 
 const isProd = process.env.NODE_ENV === 'production';
 
-export default async function RootLayout(
-  { children, params }: Omit<LangProps, 'params'> & { params: Promise<LangProps['params']> }
-) {
+type Props = {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+};
+
+export default async function RootLayout({ children, params }: Props) {
   const { lang } = await params;
-  const dict = await getDictionary(lang);
+
+  if (!routing.locales.includes(lang as 'ru' | 'en')) {
+    notFound();
+  }
+
+  const messages = await getMessages();
 
   return (
     <html lang={lang} className="dark">
       <body className="flex flex-col min-h-screen">
-        <LocaleProvider dict={dict}>
+        <NextIntlClientProvider messages={messages}>
           <Header />
           {children}
           <Footer />
-        </LocaleProvider>
+        </NextIntlClientProvider>
         {isProd && <YandexMetrika counterId={100748233} />}
       </body>
     </html>
