@@ -2,7 +2,6 @@
   "name": "auralis-next",
   "version": "0.3.7",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "next dev -p 3733",
     "build": "next build",
