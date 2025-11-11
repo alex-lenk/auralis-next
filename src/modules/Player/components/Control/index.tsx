@@ -1,4 +1,6 @@
-import { useState } from 'react';
+'use client';
+
+import { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { clsx } from 'clsx';
 import { useTranslations } from 'next-intl';
@@ -13,8 +15,19 @@ const Control = observer(() => {
   const t = useTranslations();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isVolumeActive, setIsVolumeActive] = useState(true);
-  const widthScreen = document.documentElement.clientWidth;
+  const [widthScreen, setWidthScreen] = useState<number>(0);
   const musicModeLabel = t(`musicMode.${audioStore.mode}`) ?? audioStore.mode;
+
+  useEffect(() => {
+    setWidthScreen(document.documentElement.clientWidth);
+
+    const handleResize = () => {
+      setWidthScreen(document.documentElement.clientWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleRefresh = () => {
     if (isRefreshing) return;

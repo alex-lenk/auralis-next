@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import useStore from '@/stores/StoreContext';
