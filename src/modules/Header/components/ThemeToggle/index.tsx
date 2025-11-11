@@ -28,12 +28,8 @@ const ThemeToggle = () => {
       aria-label="Toggle theme"
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
     >
-      <span className={styles.check}>
-        <span className={styles.icon}>
-          <Sprite icon={Icons.sun} className={styles.sun} />
-          <Sprite icon={Icons.moon} className={styles.moon} />
-        </span>
-      </span>
+      <Sprite icon={Icons.sun} className={styles.sun} />
+      <Sprite icon={Icons.moon} className={styles.moon} />
     </button>
   );
 };
