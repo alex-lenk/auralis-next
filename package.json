@@ -1,12 +1,14 @@
 {
   "name": "auralis-next",
-  "version": "0.3.0",
+  "version": "0.3.5",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev -p 3733",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "svgGenerate": "node node_scripts/svgSpriteGenerate.js"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.6.2",
@@ -14,14 +16,14 @@
     "@radix-ui/react-slot": "^1.2.4",
     "axios": "^1.13.2",
     "hls.js": "^1.6.14",
-    "lucide-react": "^0.553.0",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
     "next": "16.0.0",
     "next-intl": "^4.5.0",
+    "next-themes": "^0.4.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "sass": "^1.93.3",
+    "sass": "^1.94.0",
     "tailwindcss-animated": "^2.0.0"
   },
   "devDependencies": {
