@@ -1,29 +1,41 @@
-import { observer } from 'mobx-react-lite';
-import { clsx } from 'clsx';
-import useStore from '@/stores/StoreContext';
-import { Theme } from '@/shared/enum/theme';
+'use client';
+
+import { useTheme } from 'next-themes';
+import { useEffect, useState, useTransition } from 'react';
 import { Icons } from '@/components/Sprite/iconsList';
-import Button from '@/components/Button';
+import Sprite from '@/components/Sprite';
 import styles from './styles.module.scss';
 
-const ThemeToggle = observer(() => {
-  const { themeToggleStore } = useStore();
-  const isDark = themeToggleStore.theme === Theme.Dark;
+const ThemeToggle = () => {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    startTransition(() => {
+      setMounted(true);
+    });
+  }, []);
+
+  if (!mounted) return null;
+
+  const isDark = theme === 'dark';
 
   return (
-    <Button
-      isIcon={true}
-      variant="transparent"
-      size="md"
-      className={clsx(
-        styles.toggle,
-        isDark ? styles.toggleSun : ''
-      )}
-      onClick={() => themeToggleStore.toggleTheme()}
-      iconName={isDark ? Icons.sun : Icons.moon}
+    <button
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className={styles.toggle}
+      aria-label="Toggle theme"
+      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
     >
-    </Button>
+      <span className={styles.check}>
+        <span className={styles.icon}>
+          <Sprite icon={Icons.sun} className={styles.sun} />
+          <Sprite icon={Icons.moon} className={styles.moon} />
+        </span>
+      </span>
+    </button>
   );
-});
+};
 
 export default ThemeToggle;

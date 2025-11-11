@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { ThemeProvider } from '@/components/ThemeProvider';
 import YandexMetrika from '@/shared/metrics/YandexMetrika';
 import Header from '@/modules/Header';
 import Footer from '@/modules/Footer';
@@ -57,15 +58,17 @@ export default async function RootLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <html lang={lang} className="dark">
-      <body className="flex flex-col min-h-screen">
-        <NextIntlClientProvider messages={messages}>
-          <Header />
-          {children}
-          <Footer />
-        </NextIntlClientProvider>
-        {isProd && <YandexMetrika counterId={100748233} />}
-      </body>
+    <html lang={lang} suppressHydrationWarning>
+    <body className="flex flex-col min-h-screen">
+    <ThemeProvider>
+      <NextIntlClientProvider messages={messages}>
+        <Header />
+        {children}
+        <Footer />
+      </NextIntlClientProvider>
+    </ThemeProvider>
+    {isProd && <YandexMetrika counterId={100748233} />}
+    </body>
     </html>
   );
 }

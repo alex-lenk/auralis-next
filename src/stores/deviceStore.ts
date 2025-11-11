@@ -4,7 +4,6 @@ import { getOrCreateDeviceId } from '@/shared/lib/deviceId';
 
 class DeviceStore {
   deviceId: string = '';
-  loading: boolean = false;
 
   constructor(private rootStore: RootStore) {
     makeAutoObservable(this);

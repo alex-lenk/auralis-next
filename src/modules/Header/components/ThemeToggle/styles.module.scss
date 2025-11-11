@@ -1,30 +1,78 @@
 @use '@/styles/variables/include-media' as *;
 
 .toggle {
-  --icon-size: 24px;
+  --icon-size: 16px;
   --icon-color: var(--neutral-secondary);
   --pd-x: 8px;
   --pd-y: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--pd-y) var(--pd-x);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease-in-out;
 
   &:hover {
     --icon-color: var(--icon-btn-hover);
   }
 }
 
-.toggleSun {
-  will-change: filter;
-  transition: filter 300ms;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: icon-spin infinite 10s linear;
-  }
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
-@keyframes icon-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sun,
+.moon {
+  position: absolute;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: var(--icon-color);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0);
+}
+
+.toggle:has(.moon:only-child) .sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0);
+}
+
+.toggle:has(.moon:only-child) .moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* Когда тема dark - луна видна */
+:global(.dark) .toggle .sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0);
+}
+
+:global(.dark) .toggle .moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
