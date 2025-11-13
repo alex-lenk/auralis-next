@@ -1,6 +1,7 @@
 'use client';
 
 import Script from 'next/script';
+import Image from 'next/image';
 
 type Props = {
   counterId: number;
@@ -37,10 +38,13 @@ export default function YandexMetrika({ counterId }: Props) {
       </Script>
       <noscript>
         <div>
-          <img
+          <Image
+            className="max-h-full"
             src={`https://mc.yandex.ru/watch/${counterId}`}
+            alt="Auralis"
+            width={117}
+            height={24}
             style={{ position: 'absolute', left: '-9999px' }}
-            alt=""
           />
         </div>
       </noscript>
