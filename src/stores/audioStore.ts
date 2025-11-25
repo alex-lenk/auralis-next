@@ -1,11 +1,11 @@
 import { makeAutoObservable } from 'mobx';
 import Hls from 'hls.js';
 import { RootStore } from '@/stores/RootStore';
-import api from '@/stores/Api';
 import { musicMode } from '@/shared/enum/playlist';
 
 const TOTAL_SEGMENTS = 1440;
 const SEGMENTS_PER_PLAYLIST = 60;
+const API_BASE_URL = '/api/v1';
 
 class AudioStore {
   isPlaying = false;
@@ -32,12 +32,13 @@ class AudioStore {
     if (this.isInitialized) return;
 
     try {
-      if (typeof window !== 'undefined') {
-        this.audio = new Audio();
-        this.audio.volume = this.volume / 100;
-      } else {
-        throw new Error('Audio API недоступен на сервере');
+      if (typeof window === 'undefined') {
+        console.warn('Audio API недоступен на сервере');
+        return;
       }
+
+      this.audio = new Audio();
+      this.audio.volume = this.volume / 100;
 
       await this.initHLS();
       this.initAudioAnalysis();
@@ -45,7 +46,6 @@ class AudioStore {
     } catch (error) {
       this.setError('Не удалось инициализировать аудиоплеер');
       console.error(error);
-      throw error;
     }
   }
 
@@ -89,13 +89,12 @@ class AudioStore {
       return '';
     }
 
-    return api.getUri({
-      url: `/playlist/${this.mode}.m3u8`,
-      params: {
-        start: this.startSegment,
-        deviceId: deviceId,
-      },
+    const params = new URLSearchParams({
+      start: this.startSegment.toString(),
+      deviceId: deviceId,
     });
+
+    return `${API_BASE_URL}/playlist/${this.mode}.m3u8?${params.toString()}`;
   }
 
   updatePlaylist() {
