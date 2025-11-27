@@ -19,15 +19,13 @@ export const metadata: Metadata = {
     default: 'Auralis — где звук встречается с безмятежностью',
     template: '%s | Auralis',
   },
-  description:
-    'Где звук встречается с безмятежностью — погрузись в концентрацию, спокойствие или глубокий сон.',
+  description: 'Где звук встречается с безмятежностью — погрузись в концентрацию, спокойствие или глубокий сон.',
   icons: {
     shortcut: '/assets/favicons/favicon.ico',
     apple: '/assets/favicons/apple-touch-icon.png',
     icon: [
       { url: '/assets/favicons/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
-      { url: '/assets/favicons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/assets/favicons/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/assets/favicons/favicon.svg', type: 'image/svg+xml' },
     ],
     other: [
       {
@@ -39,6 +37,9 @@ export const metadata: Metadata = {
   },
   manifest: '/assets/favicons/webmanifest.json',
   applicationName: 'Auralis',
+  appleWebApp: {
+    title: 'Auralis',
+  },
 };
 
 const isProd = process.env.NODE_ENV === 'production';
