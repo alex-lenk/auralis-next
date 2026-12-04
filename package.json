@@ -1,9 +1,9 @@
 {
   "name": "auralis",
   "description": "Auralis web audio player",
-  "version": "3.8.7",
+  "version": "3.8.8",
   "private": false,
-  "author": "AlexLenk",
+  "author": "alex-lenk",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
