@@ -1,24 +1,19 @@
-import { makeAutoObservable } from 'mobx';
-import { RootStore } from '@/stores/RootStore';
+import { create } from 'zustand';
 import { getOrCreateDeviceId } from '@/shared/lib/deviceId';
 
-class DeviceStore {
-  deviceId: string = '';
-
-  constructor(private rootStore: RootStore) {
-    makeAutoObservable(this);
-    this.initialize();
-  }
-
-  private initialize() {
-    if (typeof window === 'undefined') return;
-
-    this.deviceId = getOrCreateDeviceId();
-  }
-
-  getDeviceId(): string {
-    return this.deviceId;
-  }
+interface DeviceStore {
+  deviceId: string;
+  initialize: () => void;
+  getDeviceId: () => string;
 }
 
-export default DeviceStore;
+export const useDeviceStore = create<DeviceStore>((set, get) => ({
+  deviceId: '',
+
+  initialize: () => {
+    if (typeof window === 'undefined') return;
+    set({ deviceId: getOrCreateDeviceId() });
+  },
+
+  getDeviceId: () => get().deviceId,
+}));

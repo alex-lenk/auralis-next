@@ -1,0 +1,10 @@
+@use '@/styles/libs/media' as *;
+
+.title {
+  font-size: 40px;
+  color: var(--neutral-main);
+
+  @include media('<=1199px') {
+    padding-top: 48px;
+  }
+}

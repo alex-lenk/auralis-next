@@ -1,35 +1,33 @@
-import { makeAutoObservable } from 'mobx';
+import { create } from 'zustand';
 import Hls from 'hls.js';
-import { RootStore } from '@/stores/RootStore';
-import { musicMode } from '@/shared/enum/playlist';
+import { musicMode, SEGMENTS_PER_PLAYLIST, TOTAL_SEGMENTS } from '@/shared/enum/AURALIS/playlist';
+import { useDeviceStore } from '@/stores/deviceStore';
+import { IAudioStore } from '@/shared/enum/AURALIS/audioStore';
 
-const TOTAL_SEGMENTS = 1440;
-const SEGMENTS_PER_PLAYLIST = 60;
 const API_BASE_URL = '/api/v1';
 
-class AudioStore {
-  isPlaying = false;
-  volume = 75;
-  isMuted = false;
-  mode: musicMode = musicMode.Focus;
-  startSegment = 0;
-  hls: Hls | null = null;
-  audio: HTMLAudioElement | null = null;
-  isInitialized = false;
-  error: string | null = null;
-  audioCtx: AudioContext | null = null;
-  analyser: AnalyserNode | null = null;
+/** Плейлист звучит SEGMENTS_PER_PLAYLIST минут — перезапрашиваем его за минуту до конца. */
+const REFRESH_DELAY_MS = (SEGMENTS_PER_PLAYLIST - 1) * 60_000;
 
-  private sourceNode: MediaElementAudioSourceNode | null = null;
-  private isPlaylistLoaded = false;
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+export const useAudioStore = create<IAudioStore>((set, get) => ({
+  isPlaying: false,
+  volume: 75,
+  isMuted: false,
+  mode: musicMode.Focus,
+  startSegment: 0,
+  hls: null,
+  audio: null,
+  isInitialized: false,
+  error: null,
+  audioCtx: null,
+  analyser: null,
+  _sourceNode: null,
+  _isPlaylistLoaded: false,
+  _refreshTimer: null,
 
-  constructor(private rootStore: RootStore) {
-    makeAutoObservable(this);
-  }
-
-  async initialize() {
-    if (this.isInitialized) return;
+  initialize: async () => {
+    const state = get();
+    if (state.isInitialized) return;
 
     try {
       if (typeof window === 'undefined') {
@@ -37,52 +35,63 @@ class AudioStore {
         return;
       }
 
-      this.audio = new Audio();
-      this.audio.volume = this.volume / 100;
+      const audio = new Audio();
+      audio.volume = state.volume / 100;
 
-      await this.initHLS();
-      this.initAudioAnalysis();
-      this.isInitialized = true;
+      set({ audio });
+
+      await get().initHLS();
+      set({ isInitialized: true });
     } catch (error) {
-      this.setError('Не удалось инициализировать аудиоплеер');
+      get().setError('Не удалось инициализировать аудиоплеер');
       console.error(error);
     }
-  }
+  },
 
-  initAudioAnalysis() {
-    if (!this.audio || this.audioCtx || this.analyser || this.sourceNode) return;
+  initAudioAnalysis: () => {
+    const { audio, audioCtx, analyser, _sourceNode } = get();
+    if (!audio || audioCtx || analyser || _sourceNode) return;
 
-    this.audioCtx = new AudioContext();
-    this.analyser = this.audioCtx.createAnalyser();
-    this.sourceNode = this.audioCtx.createMediaElementSource(this.audio);
+    const newAudioCtx = new AudioContext();
+    if (newAudioCtx.state === 'suspended') {
+      newAudioCtx.resume().catch(() => {});
+    }
+    const newAnalyser = newAudioCtx.createAnalyser();
+    const newSourceNode = newAudioCtx.createMediaElementSource(audio);
 
-    this.sourceNode.connect(this.analyser);
-    this.analyser.connect(this.audioCtx.destination);
-    this.analyser.fftSize = 256;
-  }
+    newSourceNode.connect(newAnalyser);
+    newAnalyser.connect(newAudioCtx.destination);
+    newAnalyser.fftSize = 256;
 
-  async initHLS() {
-    if (!this.audio) return;
+    set({
+      audioCtx: newAudioCtx,
+      analyser: newAnalyser,
+      _sourceNode: newSourceNode,
+    });
+  },
+
+  initHLS: async () => {
+    const { audio } = get();
+    if (!audio) return;
 
     if (!Hls.isSupported()) {
       console.error('HLS не поддерживается в этом браузере');
       return;
     }
 
-    this.hls = new Hls();
-    this.hls.attachMedia(this.audio);
+    const hls = new Hls();
+    hls.attachMedia(audio);
 
-    this.hls.on(Hls.Events.MANIFEST_PARSED, () => {
-      // Не автозапускаем. Ждём togglePlay().
-    });
-
-    this.hls.on(Hls.Events.ERROR, (_event, data) => {
+    hls.on(Hls.Events.ERROR, (_event, data) => {
       console.error('HLS error:', data);
     });
-  }
 
-  getPlaylistUrl(): string {
-    const deviceId = this.rootStore.deviceStore.getDeviceId();
+    set({ hls });
+  },
+
+  getPlaylistUrl: () => {
+    const { mode, startSegment } = get();
+    const deviceId = useDeviceStore.getState().getDeviceId();
 
     if (!deviceId) {
       console.error('Нет deviceId, не можем получить плейлист');
@@ -90,130 +99,135 @@ class AudioStore {
     }
 
     const params = new URLSearchParams({
-      start: this.startSegment.toString(),
+      start: startSegment.toString(),
       deviceId: deviceId,
     });
 
-    return `${API_BASE_URL}/playlist/${this.mode}.m3u8?${params.toString()}`;
-  }
+    return `${API_BASE_URL}/playlist/${mode}.m3u8?${params.toString()}`;
+  },
 
-  updatePlaylist() {
-    if (!this.hls) {
+  updatePlaylist: () => {
+    const { hls } = get();
+    if (!hls) {
       console.error('HLS не инициализирован');
       return;
     }
 
-    const playlistUrl = this.getPlaylistUrl();
+    const playlistUrl = get().getPlaylistUrl();
     if (!playlistUrl) return;
 
-    this.hls.loadSource(playlistUrl);
-    this.isPlaylistLoaded = true;
-  }
+    hls.loadSource(playlistUrl);
+    set({ _isPlaylistLoaded: true });
+  },
 
-  /**
-   * togglePlay:
-   * 1) Если мы ещё не загрузили плейлист (isPlaylistLoaded=false), то загружаем (updatePlaylist).
-   * 2) Если уже загружен, просто play/pause — без повторного запроса.
-   */
-  togglePlay() {
-    if (!this.audio) return;
+  togglePlay: () => {
+    const { audio, isInitialized, hls, isPlaying, _isPlaylistLoaded } = get();
+    if (!audio) return;
 
-    if (!this.isInitialized || !this.hls) {
+    if (!isInitialized || !hls) {
       console.warn('Плеер не инициализирован');
       return;
     }
 
-    if (!this.isPlaying) {
-      if (!this.isPlaylistLoaded) {
-        this.updatePlaylist();
-      }
-      this.audio.play().catch(err => console.error('Ошибка Play:', err));
-      this.scheduleAutoRefresh();
-    } else {
-      this.audio.pause();
-      this.clearAutoRefresh();
+    if (isPlaying) {
+      audio.pause();
+      get().clearAutoRefresh();
+      set({ isPlaying: false });
+      return;
     }
 
-    this.isPlaying = !this.isPlaying;
-  }
+    get().initAudioAnalysis();
+    if (!_isPlaylistLoaded) {
+      get().updatePlaylist();
+    }
 
-  /**
-   * "Обновить список" / переход на следующий сегмент:
-   * 1) Сдвигаем startSegment
-   * 2) Сбрасываем isPlaylistLoaded
-   * 3) Перезапрашиваем плейлист, если сейчас isPlaying=true (чтобы сразу продолжилось)
-   */
-  nextSegment() {
-    if (!this.audio) return;
+    set({ isPlaying: true });
+    get().scheduleAutoRefresh();
 
-    if (!this.hls) {
+    // Браузер может отклонить play() (автоплей, сеть) — тогда возвращаем состояние обратно.
+    audio.play().catch(err => {
+      console.error('Ошибка Play:', err);
+      get().clearAutoRefresh();
+      set({ isPlaying: false });
+    });
+  },
+
+  nextSegment: () => {
+    const { audio, hls, isPlaying, startSegment } = get();
+    if (!audio) return;
+
+    if (!hls) {
       console.warn('HLS не инициализирован');
       return;
     }
-    this.startSegment = (this.startSegment + SEGMENTS_PER_PLAYLIST) % TOTAL_SEGMENTS;
-    this.isPlaylistLoaded = false;
 
-    if (this.isPlaying) {
-      this.updatePlaylist();
-      this.audio.play().catch(err => console.error('Ошибка play:', err));
-      this.scheduleAutoRefresh();
+    const newStartSegment = (startSegment + SEGMENTS_PER_PLAYLIST) % TOTAL_SEGMENTS;
+    set({
+      startSegment: newStartSegment,
+      _isPlaylistLoaded: false
+    });
+
+    if (isPlaying) {
+      get().updatePlaylist();
+      audio.play().catch(err => console.error('Ошибка play:', err));
+      get().scheduleAutoRefresh();
     }
-  }
+  },
 
-  scheduleAutoRefresh() {
-    this.clearAutoRefresh();
-    this.refreshTimer = setTimeout(() => {
-      if (this.isPlaying) {
-        this.nextSegment();
+  scheduleAutoRefresh: () => {
+    get().clearAutoRefresh();
+    const timer = setTimeout(() => {
+      if (get().isPlaying) {
+        get().nextSegment();
       }
-    }, 59 * 60_000);
-  }
+    }, REFRESH_DELAY_MS);
+    set({ _refreshTimer: timer });
+  },
 
-  clearAutoRefresh() {
-    if (this.refreshTimer) {
-      clearTimeout(this.refreshTimer);
-      this.refreshTimer = null;
+  clearAutoRefresh: () => {
+    const { _refreshTimer } = get();
+    if (_refreshTimer) {
+      clearTimeout(_refreshTimer);
+      set({ _refreshTimer: null });
     }
-  }
+  },
 
-  /**
-   * Смена режима (focus, relax и тд).
-   * 1) сбрасываем startSegment=0
-   * 2) сбрасываем isPlaylistLoaded, чтобы togglePlay() заново грузил
-   * 3) если музыка играет, вызываем updatePlaylist + play
-   */
-  setMode(mode: musicMode) {
-    if (!this.audio) return;
+  setMode: (mode: musicMode) => {
+    const { audio, mode: currentMode, isPlaying } = get();
+    if (!audio) return;
 
-    if (this.mode !== mode) {
-      this.mode = mode;
-      this.startSegment = 0;
-      this.isPlaylistLoaded = false;
+    if (currentMode !== mode) {
+      set({
+        mode,
+        startSegment: 0,
+        _isPlaylistLoaded: false
+      });
 
-      if (this.isPlaying) {
-        this.updatePlaylist();
-        this.audio.play().catch(err => console.error('Play error:', err));
-        this.scheduleAutoRefresh();
+      if (isPlaying) {
+        get().updatePlaylist();
+        audio.play().catch(err => console.error('Play error:', err));
+        get().scheduleAutoRefresh();
       }
     }
-  }
+  },
 
-  setVolume(volume: number) {
-    if (!this.audio) return;
-    this.volume = volume;
-    this.audio.volume = this.isMuted ? 0 : volume / 100;
-  }
+  setVolume: (volume: number) => {
+    const { audio, isMuted } = get();
+    if (!audio) return;
+    set({ volume });
+    audio.volume = isMuted ? 0 : volume / 100;
+  },
 
-  toggleMute() {
-    if (!this.audio) return;
-    this.isMuted = !this.isMuted;
-    this.audio.volume = this.isMuted ? 0 : this.volume / 100;
-  }
+  toggleMute: () => {
+    const { audio, isMuted, volume } = get();
+    if (!audio) return;
+    const newMuted = !isMuted;
+    set({ isMuted: newMuted });
+    audio.volume = newMuted ? 0 : volume / 100;
+  },
 
-  private setError(message: string) {
-    this.error = message;
-    setTimeout(() => this.error = null, 5000);
-  }
-}
-
-export default AudioStore;
+  setError: (message: string) => {
+    set({ error: message });
+    setTimeout(() => set({ error: null }), 5000);
+  },
+}));

@@ -1,5 +1,5 @@
-import { Icons } from '@/components/Sprite/iconsList';
-import { musicMode } from '@/shared/enum/playlist';
+import { Icons } from '@/features/auralis/Sprite/iconsList';
+import { musicMode } from '@/shared/enum/AURALIS/playlist';
 
 export const musicModeToIcon: Record<musicMode, Icons> = {
   [musicMode.AlanWatts]: Icons.alanwatts,

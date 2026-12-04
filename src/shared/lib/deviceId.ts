@@ -19,15 +19,3 @@ export const getOrCreateDeviceId = (): string => {
     return crypto.randomUUID();
   }
 };
-
-/**
- * Получить deviceId (если есть)
- */
-export const getDeviceId = (): string | null => {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch (error) {
-    console.error('Ошибка при чтении deviceId:', error);
-    return null;
-  }
-};

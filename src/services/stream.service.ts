@@ -1,14 +1,12 @@
 import { config } from '@/lib/config';
-
-const TOTAL_SEGMENTS = 1440;
-const SEGMENTS_PER_PLAYLIST = 60;
+import { musicMode, SEGMENTS_PER_PLAYLIST, TOTAL_SEGMENTS } from '@/shared/enum/AURALIS/playlist';
 
 /**
  * Генерирует VOD M3U8 на 60 файлов, начиная со startSegment.
  * ИМЕННО такой формат путей:
  *   ${CDN_URL}/audio/${mode}/${mode}_60s_0000.aac
  */
-export async function generatePlaylist(mode: string, startSegment: number): Promise<string> {
+export async function generatePlaylist(mode: musicMode, startSegment: number): Promise<string> {
   const start = ((startSegment ?? 0) % TOTAL_SEGMENTS + TOTAL_SEGMENTS) % TOTAL_SEGMENTS;
   const baseUrl = `${config.cdnUrl}/audio/${mode}`;
 

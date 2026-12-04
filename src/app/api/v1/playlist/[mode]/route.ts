@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { rateLimit } from '@/shared/server/rateLimit';
 import { generatePlaylist } from '@/services/stream.service';
+import { musicMode } from '@/shared/enum/AURALIS/playlist';
 
 export const dynamic = 'force-dynamic';
 
 const ParamsSchema = z.object({
-  mode: z.string().min(1),
+  mode: z.enum(musicMode),
 });
 
 const QuerySchema = z.object({
@@ -34,7 +35,7 @@ export async function GET(
 
   const { searchParams } = new URL(req.url);
   const q = QuerySchema.safeParse({
-    start: searchParams.get('start'),
+    start: searchParams.get('start') ?? undefined,
     deviceId: searchParams.get('deviceId'),
   });
 
